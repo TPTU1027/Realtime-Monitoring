@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Monitoring Realtime</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+font-family: Arial;
+background:#0f172a;
+color:white;
+text-align:center;
+margin:0;
+}
+
+#splash{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:#020617;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+font-size:30px;
+}
+
+#dashboard{
+display:none;
+padding:20px;
+}
+
+.card{
+background:#1e293b;
+padding:15px;
+margin:10px;
+border-radius:10px;
+display:inline-block;
+width:200px;
+font-size:18px;
+}
+
+canvas{
+background:white;
+border-radius:10px;
+margin-top:20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="splash">
+
+<h1>SMART MONITORING</h1>
+<p>DHT11, LM35, BMP280</p>
+<p>Salbin & Jasmine</p>
+
+</div>
+
+<div id="dashboard">
+
+<h1>Monitoring Realtime</h1>
+
+<div class="card" id="temp">Temp DHT</div>
+<div class="card" id="lm35">Temp LM35</div>
+<div class="card" id="hum">Humidity</div>
+<div class="card" id="press">Pressure</div>
+
+<br>
+
+<canvas id="chartTemp" width="600" height="250"></canvas>
+
+</div>
+
+<script>
+
+const api="https://script.google.com/macros/s/AKfycbzoHvOtr-witnC6qkTRe8UHOi6Elr8Gn0uy0mvCFpbZeW5a4-xUVyMB2gdXC0seeuRQFA/exec";
+
+let labels=[];
+let dataTemp=[];
+let dataLM35=[];
+let dataHum=[];
+
+const ctx=document.getElementById("chartTemp");
+
+const chart=new Chart(ctx,{
+type:"line",
+data:{
+labels:labels,
+datasets:[
+{
+label:"Temp DHT",
+data:dataTemp,
+borderWidth:2
+},
+{
+label:"Temp LM35",
+data:dataLM35,
+borderWidth:2
+},
+{
+label:"Humidity",
+data:dataHum,
+borderWidth:2
+}
+]
+}
+});
+
+async function getData(){
+
+let response=await fetch(api);
+let data=await response.json();
+
+let last=data[data.length-1];
+
+let tempDHT=last[1];
+let hum=last[2];
+let lm35=last[3];
+let press=last[4];
+
+document.getElementById("temp").innerHTML=
+"🌡 Temp DHT : "+tempDHT+" °C";
+
+document.getElementById("lm35").innerHTML=
+"🌡 Temp LM35 : "+lm35+" °C";
+
+document.getElementById("hum").innerHTML=
+"💧 Humidity : "+hum+" %";
+
+document.getElementById("press").innerHTML=
+"🌬 Pressure : "+press+" hPa";
+
+let time=new Date().toLocaleTimeString();
+
+labels.push(time);
+dataTemp.push(tempDHT);
+dataLM35.push(lm35);
+dataHum.push(hum);
+
+if(labels.length>10){
+labels.shift();
+dataTemp.shift();
+dataLM35.shift();
+dataHum.shift();
+}
+
+chart.update();
+
+}
+
+setInterval(getData,3000);
+
+setTimeout(function(){
+document.getElementById("splash").style.display="none";
+document.getElementById("dashboard").style.display="block";
+},3000);
+
+</script>
+
+</body>
+</html>
